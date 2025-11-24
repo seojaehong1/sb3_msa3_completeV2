@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>메뉴 - MEGA COFFEE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #FFFFFF;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        /* ========== 헤더 ========== */
+        .app-header {
+            background: #FFFFFF;
+            border-bottom: 1px solid #E5E5E5;
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            color: #1a1a1a;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: #FFC300;
+            color: #1a1a1a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: #666;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover {
+            color: #FFC300;
+        }
+
+        .btn-cart-header {
+            position: relative;
+            background: #FFC300;
+            color: #1a1a1a;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 24px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-cart-header:hover {
+            background: #FFB300;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255,195,0,0.3);
+        }
+
+        .cart-badge {
+            background: #1a1a1a;
+            color: #FFC300;
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 700;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        /* ========== 메인 컨테이너 ========== */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 36px;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 16px;
+            color: #666;
+        }
+
+        /* ========== 2분할 레이아웃 (데스크톱) ========== */
+        .menu-layout {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 32px;
+            align-items: start;
+        }
+
+        /* ========== 좌측: 메뉴 탐색 영역 ========== */
+        .menu-section {
+            background: #FFFFFF;
+        }
+
+        /* 검색 및 필터 */
+        .search-filter-section {
+            margin-bottom: 32px;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px 14px 48px;
+            border: 2px solid #E5E5E5;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.2s;
+            background: #FAFAFA;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #FFC300;
+            background: #FFFFFF;
+            box-shadow: 0 0 0 3px rgba(255,195,0,0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 20px;
+        }
+
+        /* 카테고리 필터 (Chip 형태) */
+        .category-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .category-chip {
+            padding: 10px 20px;
+            border: 2px solid #E5E5E5;
+            background: #FFFFFF;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .category-chip:hover {
+            border-color: #FFC300;
+            color: #1a1a1a;
+        }
+
+        .category-chip.active {
+            background: #FFC300;
+            border-color: #FFC300;
+            color: #1a1a1a;
+        }
+
+        /* 메뉴 그리드 */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .menu-card {
+            background: #FFFFFF;
+            border: 2px solid #F0F0F0;
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-card:hover {
+            border-color: #FFC300;
+            box-shadow: 0 8px 24px rgba(255,195,0,0.15);
+            transform: translateY(-4px);
+        }
+
+        .menu-image-placeholder {
+            width: 100%;
+            height: 160px;
+            background: linear-gradient(135deg, #FFF8E1 0%, #FFECB3 100%);
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #FFC300;
+        }
+
+        .menu-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .menu-description {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 12px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .menu-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .temp-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .temp-badge.hot {
+            background: #FFE0E0;
+            color: #D32F2F;
+        }
+
+        .temp-badge.iced {
+            background: #E3F2FD;
+            color: #1976D2;
+        }
+
+        .temp-badge.both {
+            background: #F3E5F5;
+            color: #7B1FA2;
+        }
+
+        .menu-price {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+        }
+
+        .btn-add-cart {
+            width: 100%;
+            padding: 12px;
+            background: #FFC300;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-add-cart:hover {
+            background: #FFB300;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255,195,0,0.3);
+        }
+
+        /* ========== 우측: 고정 장바구니 (Sticky Sidebar) ========== */
+        .cart-sidebar {
+            position: sticky;
+            top: 100px;
+            background: #FFFFFF;
+            border: 2px solid #F0F0F0;
+            border-radius: 20px;
+            padding: 24px;
+            max-height: calc(100vh - 120px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #F0F0F0;
+        }
+
+        .cart-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1a1a1a;
+        }
+
+        .cart-count {
+            background: #FFC300;
+            color: #1a1a1a;
+            border-radius: 12px;
+            padding: 4px 12px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 24px;
+            min-height: 200px;
+        }
+
+        .cart-item {
+            background: #FAFAFA;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #F0F0F0;
+        }
+
+        .cart-item-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .cart-item-details {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-quantity {
+            width: 32px;
+            height: 32px;
+            border: 2px solid #E5E5E5;
+            background: #FFFFFF;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 18px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .btn-quantity:hover {
+            border-color: #FFC300;
+            background: #FFF8E1;
+            color: #1a1a1a;
+        }
+
+        .quantity-display {
+            font-size: 16px;
+            font-weight: 700;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .cart-item-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .btn-remove-item {
+            background: transparent;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px;
+            transition: color 0.2s;
+        }
+
+        .btn-remove-item:hover {
+            color: #D32F2F;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-cart i {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-cart p {
+            font-size: 16px;
+        }
+
+        .cart-summary {
+            border-top: 2px solid #F0F0F0;
+            padding-top: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .summary-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .summary-value {
+            color: #1a1a1a;
+            font-weight: 700;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 2px solid #E5E5E5;
+        }
+
+        .total-label {
+            font-size: 18px;
+            font-weight: 800;
+            color: #1a1a1a;
+        }
+
+        .total-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #FFC300;
+        }
+
+        .btn-order-now {
+            width: 100%;
+            padding: 16px;
+            background: #FFC300;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(255,195,0,0.2);
+        }
+
+        .btn-order-now:hover {
+            background: #FFB300;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,195,0,0.3);
+        }
+
+        .btn-order-now:disabled {
+            background: #E5E5E5;
+            color: #999;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* ========== 모바일: Bottom Navigation ========== */
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #FFFFFF;
+            border-top: 1px solid #E5E5E5;
+            padding: 12px 0;
+            box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+            z-index: 1000;
+        }
+
+        .bottom-nav-items {
+            display: flex;
+            justify-content: space-around;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            text-decoration: none;
+            color: #999;
+            font-size: 12px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .bottom-nav-item.active {
+            color: #FFC300;
+        }
+
+        .bottom-nav-item i {
+            font-size: 24px;
+        }
+
+        /* ========== 반응형 ========== */
+        @media (max-width: 1023px) {
+            .menu-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-sidebar {
+                position: relative;
+                top: 0;
+                max-height: none;
+                margin-top: 32px;
+            }
+
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 16px;
+            }
+
+            .bottom-nav {
+                display: block;
+            }
+
+            .main-container {
+                padding-bottom: 80px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .page-title {
+                font-size: 28px;
+            }
+
+            .menu-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header-nav {
+                gap: 16px;
+            }
+
+            .nav-link {
+                font-size: 14px;
+            }
+        }
+
+        /* 로딩 스피너 */
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .spinner {
+            border: 3px solid #F0F0F0;
+            border-top: 3px solid #FFC300;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 헤더 -->
+    <header class="app-header">
+        <div class="header-content">
+            <a href="/" class="logo">
+                <div class="logo-icon">M</div>
+                <span>MEGA COFFEE</span>
+            </a>
+            <nav class="header-nav">
+                <a href="/menu" class="nav-link">메뉴</a>
+                <a href="/myorders" class="nav-link">주문내역</a>
+                <button class="btn-cart-header" onclick="scrollToCart()">
+                    <i class="bi bi-cart3"></i>
+                    장바구니
+                    <span class="cart-badge" id="headerCartCount">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <div class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">메뉴</h1>
+            <p class="page-subtitle">원하시는 메뉴를 선택하고 장바구니에 담아주세요</p>
+        </div>
+
+        <!-- 2분할 레이아웃 -->
+        <div class="menu-layout">
+            <!-- 좌측: 메뉴 탐색 영역 -->
+            <div class="menu-section">
+                <!-- 검색 및 필터 -->
+                <div class="search-filter-section">
+                    <div class="search-box">
+                        <i class="bi bi-search search-icon"></i>
+                        <input type="text" class="search-input" id="searchInput" placeholder="메뉴 검색...">
+                    </div>
+                    <div class="category-filters" id="categoryFilters">
+                        <button class="category-chip active" data-category="ALL" onclick="filterCategory('ALL')">전체</button>
+                        <button class="category-chip" data-category="COFFEE" onclick="filterCategory('COFFEE')">커피</button>
+                        <button class="category-chip" data-category="LATTE" onclick="filterCategory('LATTE')">라떼</button>
+                        <button class="category-chip" data-category="ADE" onclick="filterCategory('ADE')">에이드</button>
+                        <button class="category-chip" data-category="TEA" onclick="filterCategory('TEA')">티</button>
+                        <button class="category-chip" data-category="DESSERT" onclick="filterCategory('DESSERT')">디저트</button>
+                    </div>
+                </div>
+
+                <!-- 메뉴 그리드 -->
+                <div class="menu-grid" id="menuGrid">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>메뉴를 불러오는 중...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 우측: 고정 장바구니 -->
+            <div class="cart-sidebar">
+                <div class="cart-header">
+                    <h2 class="cart-title">장바구니</h2>
+                    <span class="cart-count" id="cartCount">0</span>
+                </div>
+                <div class="cart-items" id="cartItems">
+                    <div class="empty-cart">
+                        <i class="bi bi-cart-x"></i>
+                        <p>장바구니가 비어있습니다</p>
+                    </div>
+                </div>
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span class="summary-label">상품 금액</span>
+                        <span class="summary-value" id="subtotal">0원</span>
+                    </div>
+                    <div class="summary-total">
+                        <span class="total-label">총 금액</span>
+                        <span class="total-value" id="total">0원</span>
+                    </div>
+                    <button class="btn-order-now" id="btnOrderNow" onclick="goToOrder()" disabled>
+                        주문하기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모바일 Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="bottom-nav-items">
+            <a href="/" class="bottom-nav-item">
+                <i class="bi bi-house"></i>
+                <span>홈</span>
+            </a>
+            <a href="/menu" class="bottom-nav-item active">
+                <i class="bi bi-grid"></i>
+                <span>메뉴</span>
+            </a>
+            <a href="/myorders" class="bottom-nav-item">
+                <i class="bi bi-receipt"></i>
+                <span>주문내역</span>
+            </a>
+            <button class="bottom-nav-item" onclick="scrollToCart()" style="border: none; background: none; cursor: pointer;">
+                <i class="bi bi-cart3"></i>
+                <span>장바구니</span>
+            </button>
+        </div>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let allMenus = [];
+        let currentCategory = 'ALL';
+        let cart = [];
+
+        // 페이지 로드
+        window.onload = function() {
+            loadMenus();
+            loadCart();
+            setupSearch();
+        };
+
+        // 메뉴 불러오기
+        async function loadMenus() {
+            try {
+                const response = await fetch('/api/menus/available');
+                if (!response.ok) {
+                    throw new Error('메뉴를 불러오는데 실패했습니다.');
+                }
+                allMenus = await response.json();
+                displayMenus(allMenus);
+            } catch (error) {
+                console.error('메뉴 로딩 실패:', error);
+                document.getElementById('menuGrid').innerHTML = 
+                    '<div class="loading"><p style="color: #D32F2F;">메뉴를 불러오지 못했습니다.</p></div>';
+            }
+        }
+
+        // 메뉴 표시
+        function displayMenus(menus) {
+            const grid = document.getElementById('menuGrid');
+            
+            if (menus.length === 0) {
+                grid.innerHTML = '<div class="loading"><p>메뉴가 없습니다.</p></div>';
+                return;
+            }
+            
+            grid.innerHTML = menus.map(menu => `
+                <div class="menu-card" onclick="addToCart(${menu.id})">
+                    <div class="menu-image-placeholder">
+                        <i class="bi bi-cup-hot"></i>
+                    </div>
+                    <h3 class="menu-name">${menu.name}</h3>
+                    <p class="menu-description">${menu.description || '맛있는 커피입니다'}</p>
+                    <div class="menu-meta">
+                        <span class="temp-badge ${getTempClass(menu.temperature)}">${getTempText(menu.temperature)}</span>
+                        <span>${menu.preparationTime}분</span>
+                    </div>
+                    <div class="menu-price">${menu.price.toLocaleString()}원</div>
+                    <button class="btn-add-cart" onclick="event.stopPropagation(); addToCart(${menu.id})">
+                        <i class="bi bi-cart-plus"></i> 담기
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // 온도 클래스
+        function getTempClass(temp) {
+            if (temp === 'HOT') return 'hot';
+            if (temp === 'ICED') return 'iced';
+            return 'both';
+        }
+
+        // 온도 텍스트
+        function getTempText(temp) {
+            if (temp === 'HOT') return '🔥 HOT';
+            if (temp === 'ICED') return '❄️ ICED';
+            return '🔥❄️ BOTH';
+        }
+
+        // 카테고리 필터
+        function filterCategory(category) {
+            currentCategory = category;
+            
+            // Chip 활성화
+            document.querySelectorAll('.category-chip').forEach(chip => {
+                chip.classList.remove('active');
+            });
+            document.querySelector(`[data-category="${category}"]`).classList.add('active');
+            
+            // 필터링
+            let filtered = allMenus;
+            if (category !== 'ALL') {
+                filtered = allMenus.filter(m => m.category === category);
+            }
+            displayMenus(filtered);
+        }
+
+        // 검색 설정
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            let searchTimeout;
+            
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    const query = e.target.value.toLowerCase().trim();
+                    if (query === '') {
+                        filterCategory(currentCategory);
+                        return;
+                    }
+                    
+                    let filtered = allMenus.filter(m => 
+                        m.name.toLowerCase().includes(query) ||
+                        (m.description && m.description.toLowerCase().includes(query))
+                    );
+                    displayMenus(filtered);
+                }, 300);
+            });
+        }
+
+        // 장바구니에 추가
+        function addToCart(menuId) {
+            const menu = allMenus.find(m => m.id === menuId);
+            if (!menu) return;
+            
+            const existingItem = cart.find(item => item.menuId === menuId);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    menuId: menu.id,
+                    menuName: menu.name,
+                    menuCode: menu.menuCode || '',
+                    price: menu.price,
+                    preparationTime: menu.preparationTime,
+                    quantity: 1,
+                    temperature: menu.temperature === 'BOTH' ? 'ICED' : menu.temperature
+                });
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            loadCart();
+            
+            // 피드백
+            const btn = event.target.closest('.btn-add-cart');
+            if (btn) {
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="bi bi-check"></i> 추가됨';
+                btn.style.background = '#4CAF50';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '';
+                }, 1000);
+            }
+        }
+
+        // 장바구니 불러오기
+        function loadCart() {
+            cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            displayCart();
+            updateCartCount();
+        }
+
+        // 장바구니 표시
+        function displayCart() {
+            const container = document.getElementById('cartItems');
+            const btnOrder = document.getElementById('btnOrderNow');
+            
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-cart">
+                        <i class="bi bi-cart-x"></i>
+                        <p>장바구니가 비어있습니다</p>
+                    </div>
+                `;
+                btnOrder.disabled = true;
+                return;
+            }
+            
+            btnOrder.disabled = false;
+            container.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <div class="cart-item-name">${item.menuName}</div>
+                    <div class="cart-item-details">
+                        ${item.temperature || 'BOTH'} | ${item.preparationTime}분
+                    </div>
+                    <div class="cart-item-controls">
+                        <div class="quantity-controls">
+                            <button class="btn-quantity" onclick="updateQuantity(${index}, -1)">-</button>
+                            <span class="quantity-display">${item.quantity}</span>
+                            <button class="btn-quantity" onclick="updateQuantity(${index}, 1)">+</button>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span class="cart-item-price">${(item.price * item.quantity).toLocaleString()}원</span>
+                            <button class="btn-remove-item" onclick="removeItem(${index})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // 총액 계산
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('subtotal').textContent = subtotal.toLocaleString() + '원';
+            document.getElementById('total').textContent = subtotal.toLocaleString() + '원';
+        }
+
+        // 수량 변경
+        function updateQuantity(index, delta) {
+            cart[index].quantity += delta;
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            loadCart();
+        }
+
+        // 아이템 삭제
+        function removeItem(index) {
+            if (confirm('이 상품을 장바구니에서 제거하시겠습니까?')) {
+                cart.splice(index, 1);
+                localStorage.setItem('cart', JSON.stringify(cart));
+                loadCart();
+            }
+        }
+
+        // 장바구니 개수 업데이트
+        function updateCartCount() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCount').textContent = count;
+            document.getElementById('headerCartCount').textContent = count;
+        }
+
+        // 장바구니로 스크롤 (모바일)
+        function scrollToCart() {
+            const cartSidebar = document.querySelector('.cart-sidebar');
+            if (cartSidebar) {
+                cartSidebar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // 주문하기 페이지로 이동
+        function goToOrder() {
+            if (cart.length === 0) {
+                alert('장바구니가 비어있습니다.');
+                return;
+            }
+            window.location.href = '/order';
+        }
+    </script>
+</body>
+</html>

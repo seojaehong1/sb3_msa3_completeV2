@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEGA COFFEE - 커피샵 주문 시스템</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #FFF8E1 0%, #FFFFFF 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 헤더 */
+        .app-header {
+            background: #FFFFFF;
+            border-bottom: 1px solid #E5E5E5;
+            padding: 16px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            color: #1a1a1a;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: #FFC300;
+            color: #1a1a1a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: #666;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover {
+            color: #FFC300;
+        }
+
+        /* 메인 컨텐츠 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 24px;
+        }
+
+        .hero-container {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .hero-icon {
+            font-size: 80px;
+            color: #FFC300;
+            margin-bottom: 24px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 48px;
+            line-height: 1.6;
+        }
+
+        .action-buttons {
+            display: grid;
+            gap: 16px;
+        }
+
+        .btn-hero {
+            width: 100%;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-hero-primary {
+            background: #FFC300;
+            color: #1a1a1a;
+            box-shadow: 0 4px 12px rgba(255,195,0,0.3);
+        }
+
+        .btn-hero-primary:hover {
+            background: #FFB300;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,195,0,0.4);
+            color: #1a1a1a;
+        }
+
+        .btn-hero-secondary {
+            background: #FFFFFF;
+            color: #1a1a1a;
+            border: 2px solid #E5E5E5;
+        }
+
+        .btn-hero-secondary:hover {
+            border-color: #FFC300;
+            background: #FFF8E1;
+            transform: translateY(-2px);
+            color: #1a1a1a;
+        }
+
+        .btn-hero-outline {
+            background: transparent;
+            color: #666;
+            border: 2px solid #E5E5E5;
+        }
+
+        .btn-hero-outline:hover {
+            border-color: #FFC300;
+            color: #1a1a1a;
+            transform: translateY(-2px);
+        }
+
+        /* 모바일 */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 36px;
+            }
+
+            .hero-subtitle {
+                font-size: 16px;
+            }
+
+            .hero-icon {
+                font-size: 64px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 헤더 -->
+    <header class="app-header">
+        <div class="header-content">
+            <a href="/" class="logo">
+                <div class="logo-icon">M</div>
+                <span>MEGA COFFEE</span>
+            </a>
+            <nav class="header-nav">
+                <a href="/menu" class="nav-link">메뉴</a>
+                <a href="/myorders" class="nav-link">주문내역</a>
+                <a href="/login" class="nav-link">로그인</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="main-content">
+        <div class="hero-container">
+            <div class="hero-icon">
+                <i class="bi bi-cup-hot-fill"></i>
+            </div>
+            <h1 class="hero-title">MEGA COFFEE</h1>
+            <p class="hero-subtitle">
+                따뜻한 커피 한 잔과 함께하는 특별한 순간<br>
+                원하시는 메뉴를 선택하고 간편하게 주문하세요
+            </p>
+            <div class="action-buttons">
+                <a href="/menu" class="btn-hero btn-hero-primary">
+                    <i class="bi bi-grid"></i>
+                    메뉴 보기
+                </a>
+                <a href="/order" class="btn-hero btn-hero-secondary">
+                    <i class="bi bi-cart3"></i>
+                    주문하기
+                </a>
+                <a href="/myorders" class="btn-hero btn-hero-outline">
+                    <i class="bi bi-receipt"></i>
+                    내 주문 내역
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

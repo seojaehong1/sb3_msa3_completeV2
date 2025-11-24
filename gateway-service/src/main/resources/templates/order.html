@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>주문하기 - MEGA COFFEE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #FFF8E1;
+            min-height: 100vh;
+        }
+
+        /* 헤더 스타일 */
+        .app-header {
+            background: linear-gradient(135deg, #FFD700 0%, #FFC107 100%);
+            padding: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            color: #000;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #000;
+            color: #FFD700;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .btn-header {
+            background: rgba(255,255,255,0.9);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #000;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-header:hover {
+            background: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        /* 메인 컨테이너 */
+        .main-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: #000;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        /* 카드 스타일 */
+        .card-modern {
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            border: none;
+        }
+
+        .card-title-modern {
+            font-size: 22px;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title-modern i {
+            color: #FFC107;
+        }
+
+        /* 입력 필드 스타일 */
+        .form-label-modern {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-control-modern {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #FAFAFA;
+        }
+
+        .form-control-modern:focus {
+            outline: none;
+            border-color: #FFC107;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(255,193,7,0.1);
+        }
+
+        .readonly-field {
+            background-color: #F5F5F5;
+            cursor: not-allowed;
+        }
+
+        /* 장바구니 아이템 스타일 */
+        .cart-item-modern {
+            background: #FAFAFA;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 2px solid #E0E0E0;
+            transition: all 0.3s;
+        }
+
+        .cart-item-modern:hover {
+            border-color: #FFC107;
+            box-shadow: 0 4px 12px rgba(255,193,7,0.15);
+        }
+
+        .item-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 8px;
+        }
+
+        .item-details {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .item-price {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .btn-quantity {
+            width: 36px;
+            height: 36px;
+            border: 2px solid #E0E0E0;
+            background: #fff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .btn-quantity:hover {
+            border-color: #FFC107;
+            background: #FFF8E1;
+            color: #FFC107;
+        }
+
+        .quantity-display {
+            font-size: 18px;
+            font-weight: 700;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .btn-remove {
+            background: #FF5252;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-remove:hover {
+            background: #FF1744;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(255,82,82,0.3);
+        }
+
+        /* 예상 완료 시간 카드 */
+        .time-card {
+            background: linear-gradient(135deg, #FFC107 0%, #FFD700 100%);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            color: #000;
+            box-shadow: 0 4px 20px rgba(255,193,7,0.3);
+            margin-bottom: 30px;
+        }
+
+        .time-card h5 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+
+        .time-card h2 {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .time-card p {
+            font-size: 14px;
+            opacity: 0.7;
+            margin: 0;
+        }
+
+        /* 주문 요약 카드 */
+        .summary-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 100px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #E0E0E0;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            font-size: 16px;
+            color: #666;
+        }
+
+        .summary-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #000;
+        }
+
+        .summary-total {
+            font-size: 24px;
+            font-weight: 800;
+            color: #FF6B00;
+        }
+
+        /* 주문하기 버튼 */
+        .btn-order {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #FFC107 0%, #FFD700 100%);
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 800;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(255,193,7,0.3);
+        }
+
+        .btn-order:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,193,7,0.4);
+        }
+
+        .btn-order:active {
+            transform: translateY(0);
+        }
+
+        .btn-add-menu {
+            width: 100%;
+            padding: 16px;
+            background: #fff;
+            border: 2px dashed #FFC107;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #FFC107;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-add-menu:hover {
+            background: #FFF8E1;
+            border-color: #FFD700;
+            color: #000;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-cart i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-cart p {
+            font-size: 18px;
+        }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 20px auto;
+                padding: 0 15px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .card-modern {
+                padding: 20px;
+            }
+
+            .summary-card {
+                position: relative;
+                top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 헤더 -->
+    <header class="app-header">
+        <div class="header-content">
+            <a href="/" class="logo">
+                <div class="logo-icon">M</div>
+                <span>MEGA COFFEE</span>
+            </a>
+            <div class="header-actions">
+                <a href="/menu" class="btn-header">
+                    <i class="bi bi-cup-hot"></i> 메뉴
+                </a>
+                <a href="/myorders" class="btn-header">
+                    <i class="bi bi-receipt"></i> 내 주문
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <h1 class="page-title">주문하기</h1>
+
+        <div class="row">
+            <!-- 왼쪽: 주문 정보 -->
+            <div class="col-lg-8">
+                <!-- 주문자 정보 -->
+                <div class="card-modern">
+                    <h3 class="card-title-modern">
+                        <i class="bi bi-person-circle"></i>
+                        주문자 정보
+                    </h3>
+                    <div class="mb-4">
+                        <label class="form-label-modern">이름</label>
+                        <input type="text" class="form-control-modern" id="customerName" placeholder="홍길동">
+                        <small class="text-muted" id="loginHint" style="display: none; font-size: 12px; margin-top: 5px; display: block;">
+                            로그인된 정보가 자동으로 입력되었습니다.
+                        </small>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label-modern">이메일</label>
+                        <input type="email" class="form-control-modern" id="customerEmail" placeholder="hong@example.com">
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label-modern">요청사항</label>
+                        <textarea class="form-control-modern" id="memo" rows="3" placeholder="예: 얼음 적게, 빨대 필요"></textarea>
+                    </div>
+                </div>
+
+                <!-- 장바구니 -->
+                <div class="card-modern">
+                    <h3 class="card-title-modern">
+                        <i class="bi bi-cart3"></i>
+                        장바구니
+                    </h3>
+                    <div id="cartItems">
+                        <div class="empty-cart">
+                            <i class="bi bi-cart-x"></i>
+                            <p>장바구니가 비어있습니다.</p>
+                        </div>
+                    </div>
+                    <a href="/menu" class="btn-add-menu">
+                        <i class="bi bi-plus-circle"></i> 메뉴 추가하기
+                    </a>
+                </div>
+            </div>
+
+            <!-- 오른쪽: 요약 -->
+            <div class="col-lg-4">
+                <!-- 예상 완료 시간 -->
+                <div class="time-card">
+                    <h5><i class="bi bi-clock"></i> 예상 완료 시간</h5>
+                    <h2 id="estimatedTime">-</h2>
+                    <p id="preparationTime">조리 시간: -</p>
+                </div>
+
+                <!-- 주문 요약 -->
+                <div class="summary-card">
+                    <h3 class="card-title-modern" style="margin-bottom: 25px;">
+                        <i class="bi bi-receipt-cutoff"></i>
+                        주문 요약
+                    </h3>
+                    <div class="summary-row">
+                        <span class="summary-label">상품 금액</span>
+                        <span class="summary-value" id="subtotal">0원</span>
+                    </div>
+                    <div class="summary-row" style="margin-top: 10px; padding-top: 20px; border-top: 2px solid #FFC107;">
+                        <span class="summary-label">총 금액</span>
+                        <span class="summary-total" id="total">0원</span>
+                    </div>
+                    <button class="btn-order" onclick="submitOrder()">
+                        <i class="bi bi-check-circle"></i> 주문하기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let cart = [];
+
+        // 페이지 로드 시 로그인 정보 확인 및 자동 입력
+        window.onload = function() {
+            const username = localStorage.getItem('username');
+            const customerNameField = document.getElementById('customerName');
+            const customerEmailField = document.getElementById('customerEmail');
+            const loginHint = document.getElementById('loginHint');
+
+            if (username) {
+                customerNameField.value = username;
+                customerNameField.classList.add('readonly-field');
+                customerNameField.setAttribute('readonly', true);
+                loginHint.style.display = 'block';
+
+                const email = localStorage.getItem('email');
+                if (email) {
+                    customerEmailField.value = email;
+                    customerEmailField.classList.add('readonly-field');
+                    customerEmailField.setAttribute('readonly', true);
+                }
+            }
+
+            loadCart();
+        };
+
+        // 장바구니 불러오기
+        function loadCart() {
+            cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            displayCart();
+            calculateTotal();
+        }
+
+        // 장바구니 표시
+        function displayCart() {
+            const container = document.getElementById('cartItems');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-cart">
+                        <i class="bi bi-cart-x"></i>
+                        <p>장바구니가 비어있습니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = cart.map((item, index) => `
+                <div class="cart-item-modern">
+                    <div class="item-name">${item.menuName}</div>
+                    <div class="item-details">
+                        ${item.temperature ? item.temperature : 'BOTH'} | 조리시간: ${item.preparationTime}분
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="item-price">${(item.price * item.quantity).toLocaleString()}원</div>
+                        <div class="quantity-controls">
+                            <button class="btn-quantity" onclick="updateQuantity(${index}, -1)">-</button>
+                            <span class="quantity-display">${item.quantity}</span>
+                            <button class="btn-quantity" onclick="updateQuantity(${index}, 1)">+</button>
+                            <button class="btn-remove" onclick="removeItem(${index})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 수량 변경
+        function updateQuantity(index, delta) {
+            cart[index].quantity += delta;
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            loadCart();
+        }
+
+        // 아이템 삭제
+        function removeItem(index) {
+            if (confirm('이 상품을 장바구니에서 제거하시겠습니까?')) {
+                cart.splice(index, 1);
+                localStorage.setItem('cart', JSON.stringify(cart));
+                loadCart();
+            }
+        }
+
+        // 총액 계산
+        function calculateTotal() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const maxPrepTime = cart.length > 0 ? Math.max(...cart.map(item => item.preparationTime)) : 0;
+
+            document.getElementById('subtotal').textContent = subtotal.toLocaleString() + '원';
+            document.getElementById('total').textContent = subtotal.toLocaleString() + '원';
+
+            // 예상 완료 시간 계산
+            if (maxPrepTime > 0) {
+                const now = new Date();
+                const completionTime = new Date(now.getTime() + maxPrepTime * 60000);
+                document.getElementById('estimatedTime').textContent =
+                    completionTime.toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'});
+                document.getElementById('preparationTime').textContent =
+                    `조리 시간: 약 ${maxPrepTime}분`;
+            } else {
+                document.getElementById('estimatedTime').textContent = '-';
+                document.getElementById('preparationTime').textContent = '조리 시간: -';
+            }
+        }
+
+        // 주문하기
+        async function submitOrder() {
+            const customerName = document.getElementById('customerName').value.trim();
+            const customerEmail = document.getElementById('customerEmail').value.trim();
+            const memo = document.getElementById('memo').value.trim();
+
+            // 입력 검증
+            if (!customerName || !customerEmail) {
+                alert('이름과 이메일을 입력해주세요.');
+                return;
+            }
+
+            if (cart.length === 0) {
+                alert('장바구니가 비어있습니다.');
+                return;
+            }
+
+            // 주문 데이터 구성
+            const orderData = {
+                userId: 1,
+                customerName: customerName,
+                customerEmail: customerEmail,
+                memo: memo || null,
+                items: cart.map(item => ({
+                    menuId: item.menuId,
+                    menuName: item.menuName,
+                    menuCode: item.menuCode || '',
+                    price: item.price,
+                    quantity: item.quantity,
+                    preparationTime: item.preparationTime,
+                    temperature: item.temperature || 'BOTH',
+                    options: item.options || null
+                }))
+            };
+
+            console.log('주문 데이터:', orderData);
+
+            try {
+                const response = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(orderData)
+                });
+
+                if (response.ok) {
+                    const order = await response.json();
+                    const completionTime = new Date(order.expectedCompletionTime).toLocaleTimeString('ko-KR');
+
+                    alert(`주문이 완료되었습니다!\n\n주문번호: ${order.id}\n예상 완료 시간: ${completionTime}`);
+
+                    localStorage.removeItem('cart');
+                    window.location.href = '/myorders';
+                } else {
+                    const errorText = await response.text();
+                    console.error('주문 실패:', errorText);
+                    alert('주문에 실패했습니다. 다시 시도해주세요.\n\n오류 내용: ' + errorText);
+                }
+            } catch (error) {
+                console.error('주문 오류:', error);
+                alert('주문 처리 중 오류가 발생했습니다.\n\n오류 내용: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
