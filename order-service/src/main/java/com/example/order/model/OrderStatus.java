@@ -21,7 +21,7 @@ public enum OrderStatus {
     // 다음 상태로 진행 가능한지 체크
     public boolean canTransitionTo(OrderStatus nextStatus) {
         return switch (this) {
-            case PENDING -> nextStatus == CONFIRMED || nextStatus == CANCELLED;
+            case PENDING -> nextStatus == CONFIRMED || nextStatus == PREPARING || nextStatus == CANCELLED;
             case CONFIRMED -> nextStatus == PREPARING || nextStatus == CANCELLED;
             case PREPARING -> nextStatus == READY || nextStatus == CANCELLED;
             case READY -> nextStatus == COMPLETED;
